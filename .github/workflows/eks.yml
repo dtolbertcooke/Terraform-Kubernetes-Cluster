@@ -37,15 +37,14 @@ jobs:
       - name: Fetch Backend Config
         run: |
           STATE_BUCKET=$(aws ssm get-parameter --name "/tf/global-backend/state-bucket" --query "Parameter.Value" --output text)
-          STATE_TABLE=$(aws ssm get-parameter --name "/tf/global-backend/state-table" --query "Parameter.Value" --output text)
           REGION=$(aws ssm get-parameter --name "/tf/global-backend/region" --query "Parameter.Value" --output text)
 
           cat > eks.hcl <<EOF
           bucket         = "$STATE_BUCKET"
           key            = "eks-project/terraform.tfstate"
           region         = "$REGION"
-          dynamodb_table = "$STATE_TABLE"
           encrypt        = true
+          use_lockfile   = true
           EOF
 
       # Install Terraform
@@ -77,10 +76,6 @@ jobs:
       # Export Terraform outputs to JSON file
       - name: Export Outputs
         run: terraform output -json > tf_outputs.json
-
-      # Install jq for parsing JSON outputs
-      - name: Install jq
-        run: sudo apt-get install -y jq
 
       # Set ECR_REPO and CLUSTER_NAME from terraform outputs
       - name: Set Environment Variables

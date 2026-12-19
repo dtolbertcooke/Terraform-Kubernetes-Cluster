@@ -1,7 +1,7 @@
 resource "aws_ecr_repository" "api" {
   name = "${var.project_name}-repo"
 
-  force_delete = true
+  force_delete = true # enables repo deletion even if it contains images
 }
 
 module "eks" {
