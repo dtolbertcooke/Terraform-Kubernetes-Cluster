@@ -22,6 +22,7 @@ jobs:
   destroy:
     runs-on: ubuntu-latest
 
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
     env:
       ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
@@ -51,7 +52,7 @@ jobs:
 
           cat > eks.hcl <<EOF
           bucket         = "$STATE_BUCKET"
-          key            = "eks-project/terraform.tfstate"
+          key            = "eks-project/${{ env.ENVIRONMENT }}/terraform.tfstate"
           region         = "$REGION"
           encrypt        = true
           use_lockfile   = true
@@ -152,5 +153,5 @@ jobs:
           terraform destroy -auto-approve \
           -var="aws_account_id=${{ vars.AWS_ACCOUNT_ID }}" \
           -var="admin_iam_user=Doug" \
-          -var="cluster_name=test_cluster_name" \
-          -var="project_name=test_project_name"
+          -var="cluster_name=${{ env.ENVIRONMENT }}-eks-cluster" \
+          -var="project_name=${{ env.ENVIRONMENT }}-eks-demo"
