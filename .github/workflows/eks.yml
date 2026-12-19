@@ -69,7 +69,7 @@ jobs:
           terraform apply \
           -var="aws_account_id=${{ vars.AWS_ACCOUNT_ID }}" \
           -var="admin_iam_user=Doug" \
-          -var="cluster_name=test_cluster_name" \
+          -var="cluster_name=test_cluster" \
           -var="project_name=test_project_name" \
           -auto-approve
 
