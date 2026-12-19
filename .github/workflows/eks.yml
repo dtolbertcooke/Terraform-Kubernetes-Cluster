@@ -74,7 +74,7 @@ jobs:
           terraform apply \
           -var="aws_account_id=${{ vars.AWS_ACCOUNT_ID }}" \
           -var="admin_iam_user=Doug" \
-          -var="cluster_name=${{ env.ENVIRONMENT }}-eks-cluster" \
+          -var="cluster_name=${{ env.ENVIRONMENT }}-eks-demo-cluster" \
           -var="project_name=${{ env.ENVIRONMENT }}-eks-demo" \
           -auto-approve
 
