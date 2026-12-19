@@ -23,8 +23,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      ENVIRONMENT: ${{ github.base_ref == 'dev' && 'dev' ||
-        github.base_ref == 'main' && 'prod' }}
+      ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
     defaults:
       run:
@@ -45,8 +44,10 @@ jobs:
       - name: Fetch Backend Config from SSM
         run: |
           STATE_BUCKET=$(aws ssm get-parameter --name "/tf/global-backend/state-bucket" --query "Parameter.Value" --output text --region ${{ github.event.inputs.region }})
+          REGION="${{ github.event.inputs.region }}"
 
           echo "STATE_BUCKET=$STATE_BUCKET" >> $GITHUB_ENV
+          echo "REGION=$REGION" >> $GITHUB_ENV
 
           cat > eks.hcl <<EOF
           bucket         = "$STATE_BUCKET"
@@ -61,13 +62,6 @@ jobs:
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.12.2" # Pin to specific version
-
-      - name: Clean stale Terraform lock
-        run: |
-          LOCK_KEY="$STATE_BUCKET/eks-project/terraform.tfstate"
-          aws dynamodb delete-item \
-            --table-name "$STATE_TABLE" \
-            --key "{\"LockID\": {\"S\": \"$LOCK_KEY\"}}" || true
 
       # init terraform locally on github runner
       - name: Terraform Init 
